@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # Full chain for one reel. Run from the project folder (a copy of templates/hat-town).
-#   bash <skill>/scripts/build.sh [voice] [speed]
+#   bash <skill>/templates/hat-town/scripts/build.sh [voice] [speed]
+# This chain and its sound table belong to the Hat Town story. For a new story use <skill>/scripts/reel.sh.
 # Needs: node 20+, ffmpeg, python 3.10+ with kokoro, faster-whisper, soundfile, numpy, scipy, pillow.
 set -euo pipefail
-SKILL="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+HT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; SKILL="$(cd "$HT/../../.." && pwd)"
 PY="${PYTHON:-python3}"; VOICE="${1:-af_heart}"; SPEED="${2:-1.3}"
 SCALE="${SCALE:-1.3333}"; CONC="${CONCURRENCY:-8}"; COMP="${COMP:-HatTown}"; FRAMES="${FRAMES:-1260}"
 mkdir -p story/voice audio out/captions out/final out/qa
 
-echo "1/7 voice";   "$PY" "$SKILL/scripts/tts.py" "$VOICE" "$SPEED" story/voice/voice.wav
+echo "1/7 voice";   "$PY" "$HT/tts.py" "$VOICE" "$SPEED" story/voice/voice.wav
 ffmpeg -y -v error -i story/voice/voice.wav -af "silenceremove=stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB:stop_silence=0.22" -ar 48000 story/voice/voice_t.wav
-echo "2/7 word times"; "$PY" "$SKILL/scripts/words.py"; cp story/voice/words.json src/hat/words.json
+echo "2/7 word times"; "$PY" "$HT/words.py"; cp story/voice/words.json src/hat/words.json
 echo "3/7 sound";   for n in numbers-bgm in-this-town-huss huss-huss-huss; do ffmpeg -y -v error -i "$SKILL/assets/audio/$n.mp3" -ac 2 -ar 48000 "audio/$n.wav"; done
-"$PY" "$SKILL/scripts/mix.py"
+"$PY" "$HT/mix.py"
 ffmpeg -y -v error -i audio/mix_raw.wav -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 audio/mix.wav
 echo "4/7 frames (software GL is slow: keep concurrency <= 16)"
 rm -rf out/frames

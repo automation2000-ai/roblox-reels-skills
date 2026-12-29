@@ -49,6 +49,6 @@ slower pacing. Copy the grammar, never the story, characters or narration of ano
 
 ## How to apply in this skill
 - `scripts/captions.py ... --max-words 1 --case lower --shout "HUSS"` for the one-word style.
-- `tts.py --speed 1.35` lands near 220 wpm with Kokoro af_heart/am_puck.
+- `"speed": 1.35` in `story/reel.json` lands near 220 wpm with Kokoro af_heart/am_puck. The locked style uses 1.2.
 - Plan shots in `story.ts` from the phrase list, not the sentence list: `W(line, word)` at the start of every phrase.
-- Put the refrain on its own script line so `words.py` times each chant beat; cut on every beat.
+- Put the refrain on its own script line so `voice.py` times each chant beat; cut on every beat.

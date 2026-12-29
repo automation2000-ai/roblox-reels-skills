@@ -1,0 +1,31 @@
+{
+  "name": "when-the-music-stops",
+  "speed": 1.2,
+  "tail": 1.6,
+  "say": {},
+  "keys": ["music", "stops", "froze", "broke", "still", "hum", "danced", "never", "freeze"],
+  "thumb": "0:8+8",
+  "bpm": 112,
+  "music": [["0:0", "party"], ["5:0", "eerie"], ["7:0", "party"]],
+  "hush": [["0:8", "3:0"], ["4:3", "5:0"], ["6:4-6", "7:2-2"], ["9:3", "end"]],
+  "sfx": [
+    ["0:8", "scratch", 0.6],
+    ["1:4", "tick", 0.5],
+    ["2:0", "whoosh", 0.5],
+    ["2:4", "boing", 0.5],
+    ["4:3", "smash", 0.6],
+    ["4:3", "thump", 0.9],
+    ["4:3+8", "power_down", 0.4],
+    ["5:6", "sting", 0.35],
+    ["6:4", "hum", 0.4],
+    ["7:2-2", "crowd", 0.35],
+    ["8:0", "sad", 0.3],
+    ["9:end", "fanfare", 0.3]
+  ],
+  "post": {
+    "rule": "In this town, nobody moves when the music stops. 🎵",
+    "question": "Would you hum or freeze? 👇",
+    "tags": ["fyp", "roblox", "funny", "animation", "music"],
+    "title": "Nobody Moves When the Music Stops 🎵"
+  }
+}

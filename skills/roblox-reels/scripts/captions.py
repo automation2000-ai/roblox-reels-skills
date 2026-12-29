@@ -12,12 +12,14 @@ ap.add_argument('--fps', type=int, default=30); ap.add_argument('--frames', type
 ap.add_argument('--y', type=float, default=0.715); ap.add_argument('--size', type=float, default=0.032)
 ap.add_argument('--max-width', type=float, default=0.68); ap.add_argument('--max-words', type=int, default=3)
 ap.add_argument('--gap', type=float, default=0.30); ap.add_argument('--hold', type=float, default=0.25)
-ap.add_argument('--font', default='/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf')
+ap.add_argument('--font', default='')  # empty = DejaVu Sans Bold, wherever the system keeps it
+ap.add_argument('--no-green', action='store_true')
 ap.add_argument('--key-color', default='FFD21F'); ap.add_argument('--keys', default='')
 ap.add_argument('--keep', action='append', default=[])
 ap.add_argument('--case', choices=['upper', 'lower'], default='upper')  # lower = one-word style from references/direction.md
 ap.add_argument('--shout', default='')  # words always UPPERCASE with '!' kept (the refrain), comma-separated
 a = ap.parse_args()
+a.font = a.font or subprocess.run(['fc-match', '-f', '%{file}', 'DejaVu Sans:bold'], capture_output=True, text=True).stdout
 W, H = a.w, a.h
 words = json.load(open(a.words))
 KEYS = set(k.strip().upper() for k in a.keys.split(',') if k.strip())
@@ -125,9 +127,11 @@ def frame(f):
 blank = Image.new('RGBA', (W, H), (0, 0, 0, 0)).tobytes()
 enc = ['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(a.fps), '-i', '-']
 alpha = subprocess.Popen(enc + ['-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', f'{a.outdir}/captions_alpha.mov'], stdin=subprocess.PIPE)
-green = subprocess.Popen(enc + ['-filter_complex', 'color=0x00FF00:s=%dx%d:r=%d[g];[g][0:v]overlay=format=auto:shortest=1' % (W, H, a.fps), '-c:v', 'libx264', '-crf', '8', '-pix_fmt', 'yuv444p', f'{a.outdir}/captions_green.mp4'], stdin=subprocess.PIPE)
+green = None if a.no_green else subprocess.Popen(enc + ['-filter_complex', 'color=0x00FF00:s=%dx%d:r=%d[g];[g][0:v]overlay=format=auto:shortest=1' % (W, H, a.fps), '-c:v', 'libx264', '-crf', '8', '-pix_fmt', 'yuv444p', f'{a.outdir}/captions_green.mp4'], stdin=subprocess.PIPE)
 for f in range(a.frames):
     b = frame(f) or blank
-    alpha.stdin.write(b); green.stdin.write(b)
-alpha.stdin.close(); green.stdin.close(); alpha.wait(); green.wait()
+    alpha.stdin.write(b)
+    if green: green.stdin.write(b)
+for p in (alpha, green):
+    if p: p.stdin.close(); p.wait()
 print('wrote', a.outdir, len(caps), 'captions')

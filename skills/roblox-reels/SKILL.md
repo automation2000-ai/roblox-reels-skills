@@ -1,70 +1,64 @@
 ---
 name: roblox-reels
-description: Make a 30-60 s vertical (9:16) narrated "In this town, ..." story reel with original blocky characters, rendered in code with three.js inside Remotion - no Roblox Studio, no AI video generator. Covers the rule-story script, local AI voice, word-synced timing, toon 3D world, drawn faces, comic stickers, music and SFX mix, Shorts-safe captions (burned in plus a separate green-screen and alpha clip), frame-by-frame QA and a swipeable reels page. Use when the user asks for a Roblox-style story reel, an "In this town" short, a blocky storytime Short/Reel/TikTok, or says "use the roblox reels skill".
+description: Make a 30-60 s vertical (9:16) narrated "In this town, ..." story reel with original blocky characters, rendered in code with three.js - no Roblox Studio, no AI video generator. Ships a locked town style (9 heroes, 21 places, cast voices, character and camera moves) and one command that turns a story into the finished video with captions, sound, a thumbnail opening and post text with hashtags. Use when the user asks for a Roblox-style story reel, an "In this town" short, a blocky storytime Short/Reel/TikTok, or says "use the roblox reels skill".
 ---
 
 # Roblox-style story reels, rendered in code
 
-One skill that joins three others in this repo:
-
-| From | What this skill takes |
-|---|---|
-| `roblox-in-this-town` | What makes these shorts work: the rule story, the hook, few places revisited, the player camera, faces, stickers |
-| `cartoon-3d-short` / `claude-animated-shorts` | The render method: three.js in Remotion, toon shading, ink outlines, glide cameras, synthesized sound, QA |
-| `captions` | Word-synced captions kept clear of the Shorts UI, delivered burned in and as separate clips |
-
-Read those skills when you need depth on one area. This file is the short path from idea to finished file.
+From a story to a finished clip with one command. The town, heroes, places, voices, captions and post text are locked in [references/style.md](references/style.md). **Read that file first**; a reel only changes the story, props and jokes.
 
 The characters are original blocky figures. Never use Roblox logos, other creators' avatars, faces, scripts or videos.
 
-## What you need
-- Node 20+, ffmpeg, Python 3.10+ with `kokoro`, `faster-whisper`, `soundfile`, `numpy`, `scipy`, `pillow`.
-- No GPU needed: Remotion renders with software GL (`--gl=swangle`).
+## Make a clip
+`REEL=<this skill>/scripts/reel.sh`. All other commands run inside the reel folder.
 
-## Workflow
-1. **Script** (`story/script.txt`, one sentence per line). Rule stories follow this shape:
-   - the rule in the first line, said as if normal ("In this town, ...")
-   - one small example with a number, then a huge one
-   - "... except me"
-   - a named friend, two or three tests that fail
-   - the twist that explains a detail planted early
-   - a last line that invites a comment
-   Write numbers as words. Aim for 110-150 words. Show the user the script and the planted details before building.
-2. **Project.** Copy `templates/hat-town/` to a new folder and run `npm install`. It is a full working reel; change the story, keep the machinery.
-3. **Voice and word times.** `scripts/tts.py` (Kokoro, local) then `scripts/words.py` (faster-whisper, aligned to the script's own spelling). Target 3.5-3.8 words per second (210-225 wpm; `--speed 1.35`). The voice is the clock: every cut, pop and face change is anchored to a word with `W(line, word)` in `src/hat/story.ts`.
-4. **Shot plan** in `story.ts`. One shot per phrase of 2-5 words (mean shot about 1 s, none over 2 s except the opener), as measured on viral reels of this format in [references/direction.md](references/direction.md). Per shot: where the camera is, what it looks at, the field of view, and what changes on which word.
-5. **Stills before rendering.** `node stills.mjs out/stills/a_ 20,100,300 0.5` (in the project folder; it ships with the template), then `scripts/sheet.sh out/sheet.jpg out/stills/a_*.jpg`. Look at the sheet, fix everything in one pass, re-render only the frames you changed.
-6. **Sound.** `scripts/mix.py`: an event table of synthesized pops, dings and thumps on visible events, the music bed ducked under the voice, mastered to -14 LUFS.
-7. **Render, captions, QA.** `scripts/build.sh` runs the whole chain and ends with the QA report.
-8. **Show it.** `templates/reels-site/` is a swipeable reels page with a small server that supports video seeking. Put the videos in `v/` and list them in `meta.json`.
+1. **Start:** `bash $REEL new my-reel && cd my-reel`. You get a working 20-second example to replace.
+2. **Story:** write `story/script.txt`, one line per sentence: `[speaker] text {pause after, seconds}`. Speaker and pause are optional. Write numbers as words. Shape and length are in style.md.
+3. **Voice:** `bash $REEL voice`. It prints every word with its number. The voice is the clock: all cuts, stickers and sounds hang on `line:word`, counted from 0.
+4. **Pictures:** fill the tables in `src/town/story.ts`.
+   - `SHOTS`: `shot(line, word, name, place, camera, lookAt, fov, creep, ...camera moves)`. Leave the camera out to use the place's tested one.
+   - `POSES`: one function per shot name, built from ready moves (`k.say`, `k.go`, `k.jump`, `k.shock`, `k.dance` and more). **Read [references/animation.md](references/animation.md)** for all body and camera moves.
+   - `STICKERS` and `KICKS` (camera shake). New things go in `src/town/props.ts`. Do not edit `engine.ts` for one story.
+5. **Sound and text:** fill `story/reel.json`: `name`, `keys` (yellow caption words), `thumb`, `music` moods, `hush`, `sfx`, `post`. `python3 <skill>/scripts/mix.py --list` names every mood and effect (needs numpy, scipy and soundfile; `reel.sh setup` puts them in `~/.cache/roblox-reels-voice/venv/bin/python`).
+6. **Look first:** `bash $REEL stills`, then open `out/stills.jpg`. Fix everything you see in one pass. For single frames: `node render.mjs at 3:2+6,7:end out/x_ 540`.
+7. **Make it:** `bash $REEL`. Without a thumbnail it ends with a preview and `deliver/thumbnail-picture.jpg`.
+8. **Thumbnail:** make it in Canva from that picture (rules in style.md), save it as `story/thumbnail.jpg`, run `bash $REEL` again. Finished frames are reused.
+9. **Deliver** what is in `deliver/`: `<name>.mp4`, `thumbnail.jpg`, `post.txt`. Paste the post text in the reply. Say what you did not check; you cannot hear the sound, so ask the user to listen once.
+
+Running it again only remakes what changed. Voice, captions and frames each remember what they were made from.
+
+## Needs
+- Node 20+, ffmpeg, Python 3.10+ with venv, Playwright with Chromium. No GPU.
+- `reel.sh` installs the rest on first use (Python packages and about 120 MB of voice model from npm, checked by checksum). It works where huggingface.co is blocked.
+- A 20-second reel takes about 2.5 minutes on 4 cores; expect 6 to 7 for a 60-second one. `BROWSERS=2` lowers the load.
 
 ## Rules that decide whether it looks good
-- **A character big and readable in the first second.** The rule must be visible on them with the sound off (here: a block pops onto the hat on the word "lie").
-- **One place, revisited.** Fill it with its own people doing what the place is for.
-- **Vertical frames are narrow.** At 9:16 the horizontal view is about half the vertical one. For a medium close-up use a field of view of 50 at 7-8 units, not 40 at 5: the tighter one fills the frame with a forehead.
-- **Faces toward the camera.** Check every still for backs of heads. For a line of dialogue shoot over the listener's shoulder, offset sideways so the listener's head does not cover the speaker.
-- **Keep the lens out of things.** A camera inside a hat stack or a wall renders black. The QA report lists black frames; extras that walk in loops are the usual cause. Move them off the camera path.
-- **Every hold creeps in.** No static shot. Glides use smootherstep. Impacts get a 7-frame flip-kick.
-- **Big expressions only at turning points.** Calm faces most of the time, blinks, mouth flaps only on quoted lines.
-- **Stickers land on the word.** "+1", a number, "???", "!!!". One idea per moment.
-- **A refrain is the hero's signature.** A short chant on its own script line, one cut per beat, low-angle hero; it returns at the climax and as the last beat. See [references/direction.md](references/direction.md).
-- **Hide the twist honestly or not at all.** If a prop would give the ending away, keep it out of frame or hide it until the reveal shot.
+- **A character big and readable in the first second.** The rule must be visible with the sound off.
+- **Places full of their people.** Fill a place with those who belong there.
+- **Vertical frames are narrow.** For a medium close-up use a field of view of 48-50 with the camera about 10 in front of the character.
+- **Everything moves, each shot differently.** One body move and one camera move per shot.
+- **Faces toward the camera.** Check every still for backs of heads. For dialogue shoot over the listener's shoulder, offset sideways.
+- **Keep the lens out of things.** A camera inside a wall or a person renders black. The QA line `FRAMES ... black []` must be empty.
+- **Big expressions only at turning points.** Mouth flaps only on spoken lines.
+- **Stickers land on the word.** One idea per moment, inside the frame, not on a sign.
+- **Hide the twist honestly or not at all.** If a prop would give the ending away, keep it out of frame until the reveal.
 
-## Captions
-Two styles. One word at a time (`--max-words 1 --case lower --shout HUSS`) matches the fastest-cut reels; 2-3 words suits slower stories.
-`scripts/captions.py words.json outdir --w 1440 --h 2560 --frames 1260 --keys "LIE,BLOCK" --keep "clock tower"`
-- 2-3 words, uppercase, white with a black outline and a hard shadow, key words in yellow.
-- Middle of the capitals at 71.5 % of the height, size 3.2 % of the height.
-- Never deliver with a `WARNING outside the Shorts safe zone` line: lower `--max-width` (0.62-0.64 works).
-- Outputs `captions_green.mp4`, `captions_alpha.mov` (ProRes 4444) and `captions.json`.
+[references/direction.md](references/direction.md) has the pacing and refrain measured on viral reels of this format.
 
-## Rendering notes
-- Software GL times out with many tabs at 2K. Use `--concurrency 8` to `16` and `--timeout 240000`.
-- If Remotion's own encoder fails, render a JPEG sequence (`--sequence`) and encode with system ffmpeg. `build.sh` does this.
-- 1260 frames at 1440x2560 take about 6 minutes on a 64-core machine without a GPU.
+## When something fails
+- `line 3: word times failed`: reword the line or spell the word under `"say"` in `reel.json` (`"amira": "AH M IH R AH"`).
+- `shot ... has no entry in POSES`, `has no word 9`: the message names the line and lists its words.
+- `WARNING outside the Shorts safe zone`: a caption is too wide; shorten the line.
+- Quiet voice: the sound step names lines where effects come close to the voice. Turn those effects down.
 
-## Assets
-`assets/audio/`: `numbers-bgm.mp3` (music bed), `in-this-town-huss.mp3` and `huss-huss-huss.mp3` (whooshes). Check that you have the right to use a music track before you post a video with it; swap in your own with the same file name.
+## Files
+| Path | What it is |
+|---|---|
+| `scripts/reel.sh` | The one command |
+| `scripts/voice.py`, `mix.py`, `captions.py`, `post.py`, `short_qa.py`, `sheet.sh` | The steps behind it; they work for any story |
+| `templates/in-this-town/` | The reel project: town, heroes, places, engine, example story |
+| `templates/hat-town/` | Older example in Remotion, with its own scripts and 2K output. Its sound table fits only that story |
+| `templates/reels-site/` | A swipeable reels page with a small server. Put videos in `v/` and list them in `meta.json` |
+| `assets/audio/` | Music used only by Hat Town. It has no license statement; check your rights before you post a video with it |
 
-## Deliver
-`out/final/captioned.mp4` (ready to post), `out/final/clean.mp4`, the caption clips, `audio/cues.md` and the QA report. Tell the user what you did not check.
+For depth on one area read the `roblox-in-this-town` (what goes viral), `cartoon-3d-short` (rendering) and `captions` skills in this repo.
