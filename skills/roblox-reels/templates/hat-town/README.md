@@ -1,4 +1,6 @@
-# Hat Town (worked example)
+# Hat Town (older worked example)
+
+Its sound table and pauses are written for this one story. Start new reels from `templates/in-this-town` with `scripts/reel.sh`.
 
 The full source of the 42 s short "In this town, every lie makes your hat one block taller".
 
@@ -11,9 +13,10 @@ The full source of the 42 s short "In this town, every lie makes your hat one bl
 | `src/hat/chars.ts` | Blocky 6-part characters, drawn faces, block hats |
 | `src/hat/kit.ts` | Toon materials, ink hulls, signs, sticker sprites |
 | `src/hat/HatTown.tsx` | The Remotion composition |
+| `scripts/` | Its own chain: `build.sh`, `tts.py`, `words.py`, `mix.py`. The voice model comes from huggingface.co |
 | `stills.mjs` | Stills from one bundle: `node stills.mjs out/stills/a_ 20,100,300 0.5` |
 
 ```bash
 npm install
-bash ../../scripts/build.sh        # voice -> word times -> sound -> frames -> encode -> captions -> QA
+bash scripts/build.sh        # voice -> word times -> sound -> frames -> encode -> captions -> QA
 ```

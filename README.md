@@ -60,7 +60,7 @@ Claude skills that make story videos in code: Roblox-style "In this town, ..." s
 
 | Skill | What it does |
 |---|---|
-| [`roblox-reels`](skills/roblox-reels) | **Start here.** A 30-60 s narrated "In this town" reel with original blocky characters: script, local AI voice, word-synced shot plan, toon 3D world, stickers, music and sound effects, captions, QA and a reels page. Ships a full worked example and the audio assets. |
+| [`roblox-reels`](skills/roblox-reels) | **Start here.** A 30-60 s narrated "In this town" reel with original blocky characters. Ships a locked town (9 heroes, 13 places, cast voices) and one command that makes the captioned video, thumbnail opening and post text. |
 | [`roblox-in-this-town`](skills/roblox-in-this-town) | Know-how for Roblox story shorts made in Roblox Studio over MCP: what goes viral, story, camera, faces, pitfalls. |
 | [`cartoon-3d-short`](skills/cartoon-3d-short) | 55-70 s cartoon story shorts: 2D characters in a 3D world, with script formulas, acting presets, sound mix and QA agents. |
 | [`claude-animated-shorts`](skills/claude-animated-shorts) | The original bridge-short version of the cartoon 3D skill, with its full source template and measured look reports. |
@@ -78,7 +78,7 @@ GIFs are 4 s, 270x480 (the cutout GIF is a vertical crop of a 16:9 video). The t
 Run these inside Claude Code:
 
 ```
-/plugin marketplace add playlikemen/roblox-reels-skill
+/plugin marketplace add automation2000-ai/roblox-reels-skills
 /plugin install roblox-reels@roblox-reels
 ```
 
@@ -96,21 +96,21 @@ To update:
 Installs every skill into `~/.claude/skills`. Run the same command again to update.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/playlikemen/roblox-reels-skill/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/automation2000-ai/roblox-reels-skills/main/install.sh | bash
 ```
 
 Only some skills, or into the current project:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/playlikemen/roblox-reels-skill/main/install.sh | bash -s -- roblox-reels captions
-curl -fsSL https://raw.githubusercontent.com/playlikemen/roblox-reels-skill/main/install.sh | SKILLS_DIR=.claude/skills bash
+curl -fsSL https://raw.githubusercontent.com/automation2000-ai/roblox-reels-skills/main/install.sh | bash -s -- roblox-reels captions
+curl -fsSL https://raw.githubusercontent.com/automation2000-ai/roblox-reels-skills/main/install.sh | SKILLS_DIR=.claude/skills bash
 ```
 
 By hand:
 
 ```bash
-git clone https://github.com/playlikemen/roblox-reels-skill
-mkdir -p ~/.claude/skills && cp -R roblox-reels-skill/skills/* ~/.claude/skills/
+git clone https://github.com/automation2000-ai/roblox-reels-skills
+mkdir -p ~/.claude/skills && cp -R roblox-reels-skills/skills/* ~/.claude/skills/
 ```
 
 `minecraft-story` also needs its sub-agents: `node ~/.claude/skills/minecraft-story/scripts/install.mjs`.
@@ -130,11 +130,7 @@ To update, upload the ZIP from a newer release.
 | ffmpeg | encoding, audio, captions |
 | Python 3.10+ | voice, word timing, sound mix, captions, QA |
 
-Python packages for `roblox-reels`:
-
-```bash
-pip install kokoro faster-whisper soundfile numpy scipy pillow
-```
+`roblox-reels` installs its own Python packages and voice model on first use. It also needs Playwright with Chromium.
 
 Python packages for `growkaz-cutout-tales` (no Node needed):
 
@@ -151,16 +147,16 @@ In Claude Code, after installing:
 
 > Use the roblox reels skill and make an "In this town" reel about a town where it rains whatever people are thinking.
 
-Or run the worked example yourself:
+Or run the example yourself:
 
 ```bash
-cp -R ~/.claude/skills/roblox-reels/templates/hat-town my-reel && cd my-reel
-npm install
-bash ~/.claude/skills/roblox-reels/scripts/build.sh
-# -> out/final/captioned.mp4 (1440x2560, 30 fps), clean.mp4, caption clips, QA report
+REEL=~/.claude/skills/roblox-reels/scripts/reel.sh
+bash $REEL new my-reel && cd my-reel
+bash $REEL
+# -> deliver/: video (1080x1920, 30 fps, captions), picture for the thumbnail, post.txt
 ```
 
-`build.sh` runs voice, word timing, sound mix, frame render, encode, captions and QA in order. Set `CONCURRENCY`, `SCALE` or `KEYS="LIE,BLOCK"` to change the render load, output size or highlighted caption words.
+Save a finished thumbnail as `story/thumbnail.jpg` and run it again: it then fills the first 0.4 seconds. The older Hat Town example below keeps its own chain in `templates/hat-town/scripts/build.sh`; it needs `pip install kokoro faster-whisper soundfile numpy scipy pillow`.
 
 <p align="center"><img src="docs/stills.jpg" width="720" alt="Eight frames from Hat Town with captions"></p>
 
@@ -169,17 +165,18 @@ bash ~/.claude/skills/roblox-reels/scripts/build.sh
 ```
 skills/roblox-reels/
   SKILL.md                  workflow and the rules that decide whether it looks good
-  assets/audio/             numbers-bgm.mp3, in-this-town-huss.mp3, huss-huss-huss.mp3
+  references/               style.md (locked style), direction.md (pacing of viral reels)
   scripts/
-    build.sh                the whole chain
-    tts.py  words.py        Kokoro voice, faster-whisper word times aligned to the script
-    mix.py                  synthesized sound effects, ducked music, cue sheet
-    captions.py             2-3 word captions, Shorts safe-zone check, green + alpha clips
-    sheet.sh                contact sheets
-    short_qa.py             black, white, frozen and pop frames, loudness
+    reel.sh                 the one command
+    voice.py                Kokoro cast voices and word times for any script
+    mix.py                  music moods and effects made in code, ducked under the voice
+    captions.py  post.py    captions with a safe-zone check, post text with its rules checked
+    sheet.sh  short_qa.py   contact sheets; black, white and frozen frames, loudness
   templates/
-    hat-town/               full source of the example reel, with stills.mjs
+    in-this-town/           the reel project: town, heroes, places, engine, example story
+    hat-town/               older Remotion example with its own scripts
     reels-site/             swipeable reels page with a seek-capable server
+  assets/audio/             music used only by Hat Town
 ```
 
 ## Credits

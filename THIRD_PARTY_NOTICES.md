@@ -21,6 +21,9 @@ The GIFs in `docs/skills/` are 4-second previews for the README and the site.
 - `growkaz-cutout-tales.gif` is cut from that skill's own `examples/dustwater_western.py` render.
 - The other GIFs come from this repository's own renders or are drawn for this repository.
 
+## Downloaded on first use, not stored here
+`skills/roblox-reels/scripts/reel.sh` fetches the Kokoro-82M voice model (Apache-2.0) from npm: `kokoro-q8-shards` 1.0.0, a third-party copy of the onnx-community weights, checked against a fixed SHA-256, and the voices in `kokoro-js` 1.2.1.
+
 ## Audio
 `skills/roblox-reels/assets/audio/` holds `numbers-bgm.mp3`, `in-this-town-huss.mp3` and `huss-huss-huss.mp3`. They are provided as supplied by the repository owner, with no license statement attached to the files. Confirm you have the right to use a track before publishing a video that contains it, or replace it with your own.
 
