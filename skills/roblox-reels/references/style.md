@@ -11,7 +11,7 @@ New reels keep all of this and change only the story, props and jokes. If the us
 ## Look
 - Blocky original characters, toon shading, black ink lines, drawn faces, bright blue sky.
 - Home base is the town square: town hall, bakery, fountain, toy shop, bench.
-- Every shot creeps in slowly. Things pop in with a bounce. Hits shake the camera.
+- Every shot has a camera move on top of a slow creep. Things pop in with a bounce. Hits shake the camera.
 - Comic word stickers in Luckiest Guy: yellow, white or red with a black edge.
 
 ## Heroes
@@ -34,10 +34,25 @@ All in `templates/in-this-town/src/town/heroes.ts`. Pick one hero per reel to fi
 - A new hero needs one strong colour, one clear head shape and one prop.
 
 ## Places
-Thirteen sets in `src/town/places.ts`: `square`, `night` (square at night), `bakery`, `classroom`, `bus`, `market`, `beach`, `park`, `bedroom`, `aisle9` (purple aisle of glowing memory jars), `dusk` (beach in golden evening), `parknight`, `beachnight`.
+Twenty-one sets. `src/town/places.ts` and `more-places.ts` hold them; a new one goes in `more-places.ts`.
+
+| Kind | Names |
+|---|---|
+| Town | `square`, `night` (square at night), `park`, `parknight`, `rooftop` (city sunset, string lights) |
+| Inside | `bakery`, `classroom`, `bus`, `market`, `bedroom`, `library`, `arcade`, `haunted` (stairs, portraits, knight) |
+| Out of town | `beach`, `dusk` (beach in golden evening), `beachnight`, `pitch` (football stadium, full stands), `camp` (forest, tent, fire), `snow` (igloo, snowman, mountains) |
+| Strange | `aisle9` (glowing memory jars), `moon` (rocket, Earth in the sky) |
+
 - Use three or more places in each reel. Go back to the square for the start or the big moment.
 - Change place on a new idea, not in the middle of a joke.
-- Rooms are open on the camera side. Keep the camera at z 10 to 24. In the square, z 32 and up is inside the houses and films black; `reel.sh` refuses it.
+- Rooms are open on the camera side. Keep the camera at z 10 to 24. `reel.sh` refuses a camera that ends up in a wall, in the houses or under the ground, moves included.
+- Signs on back walls (TOWN HALL, ARCADE, SHHH!) sit where stickers like to go. Check the stills.
+
+## Movement
+Nobody just stands there, and no two shots in a row move the same way. Details are in [animation.md](animation.md).
+- Give each shot one body move and one camera move. Hold still only when the joke is that something is still.
+- Every line of dialogue uses `k.say`, so head and hands follow the words.
+- A big reaction starts with a small duck or crouch and ends with a settle.
 
 ## Captions
 - Luckiest Guy, upper case, white with a black edge, key words yellow, up to three words.

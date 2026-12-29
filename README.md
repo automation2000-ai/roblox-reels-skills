@@ -60,7 +60,7 @@ Claude skills that make story videos in code: Roblox-style "In this town, ..." s
 
 | Skill | What it does |
 |---|---|
-| [`roblox-reels`](skills/roblox-reels) | **Start here.** A 30-60 s narrated "In this town" reel with original blocky characters. Ships a locked town (9 heroes, 13 places, cast voices) and one command that makes the captioned video, thumbnail opening and post text. |
+| [`roblox-reels`](skills/roblox-reels) | **Start here.** A 30-60 s narrated "In this town" reel with original blocky characters. Ships a locked town (9 heroes, 21 places, cast voices, ready moves) and one command that makes the captioned video, thumbnail opening and post text. |
 | [`roblox-in-this-town`](skills/roblox-in-this-town) | Know-how for Roblox story shorts made in Roblox Studio over MCP: what goes viral, story, camera, faces, pitfalls. |
 | [`cartoon-3d-short`](skills/cartoon-3d-short) | 55-70 s cartoon story shorts: 2D characters in a 3D world, with script formulas, acting presets, sound mix and QA agents. |
 | [`claude-animated-shorts`](skills/claude-animated-shorts) | The original bridge-short version of the cartoon 3D skill, with its full source template and measured look reports. |
@@ -165,7 +165,7 @@ Save a finished thumbnail as `story/thumbnail.jpg` and run it again: it then fil
 ```
 skills/roblox-reels/
   SKILL.md                  workflow and the rules that decide whether it looks good
-  references/               style.md (locked style), direction.md (pacing of viral reels)
+  references/               style.md (locked style), animation.md (body and camera moves), direction.md (pacing)
   scripts/
     reel.sh                 the one command
     voice.py                Kokoro cast voices and word times for any script

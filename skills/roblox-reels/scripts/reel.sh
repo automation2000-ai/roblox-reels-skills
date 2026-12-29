@@ -32,7 +32,7 @@ setup() {
   if [ -f package.json ] && [ ! -d node_modules/three ]; then echo "node packages"; npm install --silent --no-audit --no-fund; fi
 }
 voice() {
-  local k; k=$( { cat story/script.txt "$HERE/voice.py"; "$PY" -c 'import json; c=json.load(open("story/reel.json")); print([c.get(k) for k in ("speed","tail","say","voices")])'; } | sha256sum | cut -d' ' -f1)
+  local k; k=$( { cat story/script.txt "$HERE/voice.py"; "$PY" -c 'import json; c=json.load(open("story/reel.json")); print([c.get(k) for k in ("speed","tail","say","voices","bpm")])'; } | sha256sum | cut -d' ' -f1)
   if fresh voice "$k" && [ -f story/voice/voice_t.wav ] && [ -z "${1:-}" ]; then echo "voice: no change"; return; fi
   "$PY" "$HERE/voice.py" "$HOME_DIR"; echo "$k" > out/voice.key
 }

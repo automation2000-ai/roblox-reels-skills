@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { box, toon, canvasTex, geo, ink, INK } from "./kit";
 
 export type Expr = "neutral" | "smile" | "smug" | "grin" | "suspicious" | "proud" | "shocked" | "awe" | "nervous" | "bored" | "wink" | "worried";
-type Mouth = "line" | "smile" | "big" | "smirk" | "o" | "frown" | "wavy" | "talk";
+type Mouth = "line" | "smile" | "big" | "smirk" | "o" | "frown" | "wavy" | "talk" | "wide";
 const EX: Record<Expr, { brow: [number, number]; mouth: Mouth; eye: number; py: number; px: number; sweat?: boolean; wink?: boolean; heavy?: boolean }> = {
   neutral: { brow: [0, 0], mouth: "line", eye: 1, py: 0, px: 0 },
   smile: { brow: [-4, 0], mouth: "smile", eye: 1, py: 0, px: 0 },
@@ -21,10 +21,10 @@ const EX: Record<Expr, { brow: [number, number]; mouth: Mouth; eye: number; py: 
 };
 
 const faceCache = new Map<string, THREE.Texture>();
-export const faceTex = (skin: string, e: Expr, talk: boolean, blink: boolean) => {
-  const k = `${skin}|${e}|${talk}|${blink}`;
+export const faceTex = (skin: string, e: Expr, talk: boolean | number, blink: boolean, lx = 0, ly = 0) => {
+  const k = `${skin}|${e}|${+talk}|${blink}|${lx}|${ly}`;
   if (faceCache.has(k)) return faceCache.get(k)!;
-  const S = 256, p = EX[e];
+  const S = 256, p = { ...EX[e], px: EX[e].px + lx, py: EX[e].py + ly };
   const t = canvasTex(S, S, (g) => {
     g.fillStyle = skin; g.fillRect(0, 0, S, S);
     g.fillStyle = INK; g.strokeStyle = INK; g.lineCap = "round"; g.lineJoin = "round";
@@ -43,17 +43,17 @@ export const faceTex = (skin: string, e: Expr, talk: boolean, blink: boolean) =>
       const xi = x + 18 * s, xo = x - 22 * s;
       g.beginPath(); g.moveTo(xo, outer); g.lineTo(xi, inner); g.lineTo(xi, inner + 11); g.lineTo(xo, outer + 11); g.closePath(); g.fill();
     });
-    const my = 178, m: Mouth = talk ? "talk" : p.mouth;
+    const my = 178, m: Mouth = talk ? (+talk === 2 ? "wide" : "talk") : p.mouth;
     g.lineWidth = 9;
     if (m === "line") { g.beginPath(); g.moveTo(104, my); g.lineTo(152, my); g.stroke(); }
     if (m === "smile") { g.beginPath(); g.moveTo(96, my - 6); g.quadraticCurveTo(128, my + 22, 160, my - 6); g.stroke(); }
     if (m === "smirk") { g.beginPath(); g.moveTo(100, my + 2); g.quadraticCurveTo(140, my + 10, 162, my - 12); g.stroke(); }
     if (m === "frown") { g.beginPath(); g.moveTo(100, my + 10); g.quadraticCurveTo(128, my - 10, 156, my + 10); g.stroke(); }
     if (m === "wavy") { g.beginPath(); g.moveTo(94, my); g.bezierCurveTo(108, my - 12, 116, my + 12, 128, my); g.bezierCurveTo(140, my - 12, 150, my + 12, 162, my); g.stroke(); }
-    if (m === "big" || m === "talk") {
+    if (m === "big" || m === "talk" || m === "wide") {
       g.beginPath();
       if (m === "big") { g.moveTo(90, my - 14); g.lineTo(166, my - 14); g.quadraticCurveTo(164, my + 30, 128, my + 32); g.quadraticCurveTo(92, my + 30, 90, my - 14); }
-      else g.ellipse(128, my + 2, 20, 17, 0, 0, Math.PI * 2);
+      else g.ellipse(128, my + 2, m === "wide" ? 27 : 20, m === "wide" ? 25 : 15, 0, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = m === "big" ? "#ffffff" : "#c8495a";
       if (m === "big") g.fillRect(98, my - 10, 60, 10); else { g.beginPath(); g.ellipse(128, my + 10, 11, 6, 0, 0, Math.PI * 2); g.fill(); }
@@ -149,8 +149,8 @@ export class Char {
     const v = new THREE.Vector3(0, this.hat.position.y + n * HAT_H + 0.4, 0);
     return this.head.localToWorld(v);
   }
-  setFace(e: Expr, talk = false, blink = false) {
-    const t = faceTex(this.look.skin, e, talk, blink);
+  setFace(e: Expr, talk: boolean | number = false, blink = false, lx = 0, ly = 0) {
+    const t = faceTex(this.look.skin, e, talk, blink, Math.round(lx / 3) * 3, Math.round(ly / 3) * 3);
     if (this.faceMat.map !== t) { this.faceMat.map = t; this.faceMat.needsUpdate = true; }
   }
 }

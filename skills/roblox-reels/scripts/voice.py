@@ -70,5 +70,5 @@ for i, (who, text, gap) in enumerate(lines):
 Path("story/voice").mkdir(exist_ok=True)
 sf.write("story/voice/voice_t.wav", resample_poly(np.concatenate(out), 2, 1), 48000)
 total = math.ceil((words[-1]["e"] + CFG.get("tail", 1.5)) * FPS)
-json.dump(words, open("src/town/words.json", "w"), indent=0); json.dump({"total": total}, open("src/town/total.json", "w"))
+json.dump(words, open("src/town/words.json", "w"), indent=0); json.dump({"total": total, "bpm": CFG.get("bpm", 112)}, open("src/town/total.json", "w"))
 print(f"{len(words)} words, {total / FPS:.1f} s, {len(words) / words[-1]['e'] * 60:.0f} words a minute with pauses")

@@ -1,6 +1,6 @@
 ---
 name: roblox-reels
-description: Make a 30-60 s vertical (9:16) narrated "In this town, ..." story reel with original blocky characters, rendered in code with three.js - no Roblox Studio, no AI video generator. Ships a locked town style (9 heroes, 13 places, cast voices) and one command that turns a story into the finished video with captions, sound, a thumbnail opening and post text with hashtags. Use when the user asks for a Roblox-style story reel, an "In this town" short, a blocky storytime Short/Reel/TikTok, or says "use the roblox reels skill".
+description: Make a 30-60 s vertical (9:16) narrated "In this town, ..." story reel with original blocky characters, rendered in code with three.js - no Roblox Studio, no AI video generator. Ships a locked town style (9 heroes, 21 places, cast voices, character and camera moves) and one command that turns a story into the finished video with captions, sound, a thumbnail opening and post text with hashtags. Use when the user asks for a Roblox-style story reel, an "In this town" short, a blocky storytime Short/Reel/TikTok, or says "use the roblox reels skill".
 ---
 
 # Roblox-style story reels, rendered in code
@@ -16,8 +16,8 @@ The characters are original blocky figures. Never use Roblox logos, other creato
 2. **Story:** write `story/script.txt`, one line per sentence: `[speaker] text {pause after, seconds}`. Speaker and pause are optional. Write numbers as words. Shape and length are in style.md.
 3. **Voice:** `bash $REEL voice`. It prints every word with its number. The voice is the clock: all cuts, stickers and sounds hang on `line:word`, counted from 0.
 4. **Pictures:** fill the tables in `src/town/story.ts`.
-   - `SHOTS`: `shot(line, word, name, place, camera, lookAt, fov)`. Leave the camera out to use the place's tested one.
-   - `POSES`: one function per shot name. The kit `k` has `put`, `face`, `says`, `dance`, `run`, `walk`, `up`, `hips`, `shiver`, `show`, `puff`, `pop` and `goose`.
+   - `SHOTS`: `shot(line, word, name, place, camera, lookAt, fov, creep, ...camera moves)`. Leave the camera out to use the place's tested one.
+   - `POSES`: one function per shot name, built from ready moves (`k.say`, `k.go`, `k.jump`, `k.shock`, `k.dance` and more). **Read [references/animation.md](references/animation.md)** for all body and camera moves.
    - `STICKERS` and `KICKS` (camera shake). New things go in `src/town/props.ts`. Do not edit `engine.ts` for one story.
 5. **Sound and text:** fill `story/reel.json`: `name`, `keys` (yellow caption words), `thumb`, `music` moods, `hush`, `sfx`, `post`. `python3 <skill>/scripts/mix.py --list` names every mood and effect (needs numpy, scipy and soundfile; `reel.sh setup` puts them in `~/.cache/roblox-reels-voice/venv/bin/python`).
 6. **Look first:** `bash $REEL stills`, then open `out/stills.jpg`. Fix everything you see in one pass. For single frames: `node render.mjs at 3:2+6,7:end out/x_ 540`.
@@ -36,6 +36,7 @@ Running it again only remakes what changed. Voice, captions and frames each reme
 - **A character big and readable in the first second.** The rule must be visible with the sound off.
 - **Places full of their people.** Fill a place with those who belong there.
 - **Vertical frames are narrow.** For a medium close-up use a field of view of 48-50 with the camera about 10 in front of the character.
+- **Everything moves, each shot differently.** One body move and one camera move per shot.
 - **Faces toward the camera.** Check every still for backs of heads. For dialogue shoot over the listener's shoulder, offset sideways.
 - **Keep the lens out of things.** A camera inside a wall or a person renders black. The QA line `FRAMES ... black []` must be empty.
 - **Big expressions only at turning points.** Mouth flaps only on spoken lines.

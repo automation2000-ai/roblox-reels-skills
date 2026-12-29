@@ -3,17 +3,13 @@
 import * as THREE from "three";
 import { box, toon, sign, canvasTex, ink, rng, INK } from "./kit";
 import { buildTown, bake, cyl, ball } from "./world";
-
-export type V = [number, number, number];
-export type PlaceName = "square" | "night" | "bakery" | "classroom" | "bus" | "beach" | "park" | "market" | "bedroom" | "dusk" | "aisle9" | "parknight" | "beachnight";
-type Mood = { top: string; hor: string; hemi: [string, string, number]; sun: [string, number]; dir: V; fog: [number, number]; glow: number };
-const DAY: Mood = { top: "#2f86e0", hor: "#c4e2f8", hemi: ["#e6f3ff", "#c4b08c", 1.35], sun: ["#fff3dc", 2.5], dir: [20, 52, 36], fog: [110, 420], glow: 0.35 };
-const NIGHT: Mood = { top: "#0b1440", hor: "#3a4a92", hemi: ["#a3b2f5", "#54508a", 1.55], sun: ["#ffe6bd", 1.5], dir: [-16, 40, 44], fog: [70, 300], glow: 1.5 };
-const ROOM: Mood = { ...DAY, hemi: ["#fff6e6", "#d8b890", 1.6], sun: ["#fff0d2", 2.0], dir: [14, 40, 44] };
-export type Place = { mood: Mood; a: V; b: V; cam: { p: V; l: V; fov: number }; note: string };
+import { V, Place, Mood, DAY, NIGHT, ROOM, tiles, planks, gm, floor, orb, room, lampHang, windowOn } from "./setkit";
+import { MORE, MoreName, buildMore } from "./more-places";
+export type { V, Place };
+export type PlaceName = "square" | "night" | "bakery" | "classroom" | "bus" | "beach" | "park" | "market" | "bedroom" | "dusk" | "aisle9" | "parknight" | "beachnight" | MoreName;
 export const PLACES: Record<PlaceName, Place> = {
   square: { mood: DAY, a: [-1.4, 0, 6], b: [1.6, 0, 6], cam: { p: [0.6, 5, 21], l: [0, 5.4, 6], fov: 52 }, note: "Town square, day" },
-  night: { mood: NIGHT, a: [-1.5, 0, 6], b: [1.7, 0, 6], cam: { p: [0.8, 4.4, 21.5], l: [0, 6, 5], fov: 54 }, note: "Town square, night" },
+  night: { stars: true, mood: NIGHT, a: [-1.5, 0, 6], b: [1.7, 0, 6], cam: { p: [0.8, 4.4, 21.5], l: [0, 6, 5], fov: 54 }, note: "Town square, night" },
   bakery: { mood: ROOM, a: [-1.5, 0, 3.6], b: [1.7, 0, -2.6], cam: { p: [-1.4, 5.8, 17], l: [0.1, 4.8, -1], fov: 52 }, note: "Inside the bakery" },
   classroom: { mood: ROOM, a: [1.7, 0, -3.6], b: [-1.9, 0, 3.0], cam: { p: [0.4, 6.8, 18], l: [0, 4.6, -2], fov: 52 }, note: "Classroom" },
   bus: { mood: DAY, a: [-1.75, 0.6, 1.4], b: [1.75, 0.6, 1.4], cam: { p: [0, 5.6, 16], l: [0, 4.6, -2], fov: 56 }, note: "Inside the school bus" },
@@ -22,25 +18,14 @@ export const PLACES: Record<PlaceName, Place> = {
   market: { mood: ROOM, a: [-1.4, 0, 4], b: [1.7, 0, 3], cam: { p: [0.2, 5.4, 19], l: [0, 4.8, -2], fov: 52 }, note: "Supermarket" },
   bedroom: { mood: { ...NIGHT, hemi: ["#b9c2ff", "#6a5580", 1.25], sun: ["#ffd9a0", 1.1], dir: [10, 30, 40] }, a: [-0.4, 0, 3.2], b: [2.4, 0, 4.2], cam: { p: [0.6, 5.6, 19], l: [0.1, 4.7, -1], fov: 52 }, note: "Hero's bedroom, night" },
   dusk: { mood: { ...DAY, top: "#e0688a", hor: "#ffd98f", hemi: ["#ffe3bd", "#d08a78", 1.45], sun: ["#ffc277", 2.6], dir: [-26, 34, 34], fog: [90, 420], glow: 0.6 }, a: [-1.6, 0, 5], b: [1.7, 0, 5.4], cam: { p: [0.4, 5, 22], l: [0, 5.2, 4], fov: 54 }, note: "Beach, golden evening" },
-  parknight: { mood: NIGHT, a: [-1.7, 0, 6.4], b: [1.7, 0, 6], cam: { p: [0.6, 5, 23], l: [0, 5.2, 4], fov: 54 }, note: "Playground, night" },
-  beachnight: { mood: NIGHT, a: [-1.6, 0, 5], b: [1.7, 0, 5.4], cam: { p: [0.4, 5, 22], l: [0, 5.2, 4], fov: 54 }, note: "Beach, night" },
+  parknight: { stars: true, mood: NIGHT, a: [-1.7, 0, 6.4], b: [1.7, 0, 6], cam: { p: [0.6, 5, 23], l: [0, 5.2, 4], fov: 54 }, note: "Playground, night" },
+  beachnight: { stars: true, mood: NIGHT, a: [-1.6, 0, 5], b: [1.7, 0, 5.4], cam: { p: [0.4, 5, 22], l: [0, 5.2, 4], fov: 54 }, note: "Beach, night" },
+  ...MORE,
   aisle9: { mood: { ...NIGHT, top: "#1a1040", hor: "#3a2170", hemi: ["#cdb8ff", "#7a5a90", 1.5], sun: ["#ffd9a0", 1.3], dir: [6, 40, 40], fog: [26, 74], glow: 1 }, a: [-1.4, 0, 5], b: [1.6, 0, 5], cam: { p: [0.2, 5, 20], l: [0, 5.6, 0], fov: 56 }, note: "Aisle nine: lost memories" },
 };
 
-const tiles = (a: string, b: string, n = 8) => { const t = canvasTex(256, 256, (g) => { for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { g.fillStyle = (x + y) % 2 ? a : b; g.fillRect(x * 128, y * 128, 128, 128); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(n, n); return t; };
-const planks = (base: string, line: string, n = 5) => { const t = canvasTex(256, 256, (g) => { g.fillStyle = base; g.fillRect(0, 0, 256, 256); g.strokeStyle = line; g.lineWidth = 5; for (let i = 0; i < 4; i++) { g.strokeRect(i * 64, -5, 64, 270); g.beginPath(); g.moveTo(i * 64, 60 + i * 47); g.lineTo(i * 64 + 64, 60 + i * 47); g.stroke(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(n, n); return t; };
-const gm = () => (toon("#fff") as THREE.MeshToonMaterial).gradientMap;
-const floor = (g: THREE.Object3D, w: number, d: number, map: THREE.Texture, z = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshToonMaterial({ map, gradientMap: gm() })); m.rotation.x = -Math.PI / 2; m.position.z = z; m.receiveShadow = true; g.add(m); };
-const orb = (g: THREE.Object3D, r: number, c: string, x: number, y: number, z: number, sy = 1, em = 0) => { const m = new THREE.Mesh(ball, toon(c, em)); m.scale.set(r, r * sy, r); m.position.set(x, y, z); m.castShadow = true; const o = new THREE.Mesh(ball, new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide })); o.scale.set(1 + 0.045 / r, 1 + 0.045 / (r * sy), 1 + 0.045 / r); m.add(o); g.add(m); return m; };
-/** three walls + ceiling, open to the camera; the ceiling lets the sun through */
-const room = (g: THREE.Object3D, w: number, d: number, h: number, wall: string, trim: string, ceil: string) => {
-  box(g, w, h, 0.4, wall, 0, h / 2, -d / 2, false).castShadow = false; for (const s of [-1, 1]) { const m = box(g, 0.4, h, d + 24, wall, (s * w) / 2, h / 2, 12, false); m.castShadow = false; box(g, 0.15, 0.7, d + 24, trim, s * (w / 2 - 0.25), 0.35, 12, 0.03); }
-  box(g, w, 0.7, 0.15, trim, 0, 0.35, -d / 2 + 0.25, 0.03); const c = box(g, w, 0.4, d + 24, toon(ceil, 0.42), 0, h, 12, false); c.castShadow = false;
-};
-const lampHang = (g: THREE.Object3D, x: number, y: number, z: number, top: number, c: string) => { box(g, 0.07, top - y, 0.07, INK, x, (top + y) / 2, z, false); cyl(g, 0.25, 0.85, 0.7, c, x, y, z, 20, 0.05); orb(g, 0.34, "#fff2c0", x, y - 0.4, z, 1, 0.9); };
-const windowOn = (g: THREE.Object3D, x: number, y: number, z: number, w: number, h: number, sky: string, ry = 0) => { const q = new THREE.Group(); q.position.set(x, y, z); q.rotation.y = ry; g.add(q); box(q, w + 0.5, h + 0.5, 0.2, "#ffffff", 0, 0, 0); box(q, w, h, 0.1, toon(sky, 0.55), 0, 0, 0.1, false); box(q, 0.16, h, 0.12, "#ffffff", 0, 0, 0.14, false); box(q, w, 0.16, 0.12, "#ffffff", 0, 0, 0.14, false); return q; };
-
 const build: Record<Exclude<PlaceName, "square" | "night" | "parknight" | "beachnight">, (g: THREE.Group) => void> = {
+  ...buildMore,
   bakery: (g) => {
     floor(g, 24, 34, tiles("#fff1d8", "#f2b98a", 7), 7); room(g, 20, 16, 12, "#ffdf9e", "#c9703a", "#fff3dc");
     const loaf = (x: number, y: number, z: number, i: number) => { const c = ["#d98f45", "#e8ab5c", "#b96f32"][i % 3]; if (i % 4 === 3) orb(g, 0.46, c, x, y + 0.4, z, 0.8); else box(g, 1.0, 0.55, 0.65, c, x, y + 0.32, z, 0.04); };
@@ -135,7 +120,7 @@ const build: Record<Exclude<PlaceName, "square" | "night" | "parknight" | "beach
 };
 
 export class Stage {
-  root = new THREE.Group(); town = new THREE.Group(); sets = new Map<PlaceName, THREE.Group>(); sun = new THREE.DirectionalLight(); hemi!: THREE.HemisphereLight; sky!: THREE.ShaderMaterial; stars: THREE.Group;
+  root = new THREE.Group(); town = new THREE.Group(); sets = new Map<PlaceName, THREE.Group>(); sun = new THREE.DirectionalLight(); hemi!: THREE.HemisphereLight; sky!: THREE.ShaderMaterial; stars: THREE.Group; moon = new THREE.Group();
   drops: THREE.Mesh[] = []; now: PlaceName = "square";
   constructor(extra?: (S: THREE.Group) => void) {
     buildTown(this.root, this.sun, this.drops, extra);
@@ -143,13 +128,13 @@ export class Stage {
     this.root.add(this.town);
     this.stars = new THREE.Group(); const r = rng(21), sm = new THREE.MeshBasicMaterial({ color: "#ffffff", fog: false }), pts = new THREE.Group();
     for (let i = 0; i < 1100; i++) { const a = r() * 6.283, e = 0.12 + r() * 1.2, s = 1.2 + r() * 1.6, m = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), sm); m.position.set(Math.cos(a) * Math.cos(e) * 480, Math.sin(e) * 480, Math.sin(a) * Math.cos(e) * 480); pts.add(m); }
-    const moon = new THREE.Mesh(ball, new THREE.MeshBasicMaterial({ color: "#fff6cf", fog: false })); moon.scale.setScalar(26); moon.position.set(-70, 235, -400); pts.add(moon); bake(pts, this.stars); this.root.add(this.stars);
+    const moon = new THREE.Mesh(ball, new THREE.MeshBasicMaterial({ color: "#fff6cf", fog: false })); moon.scale.setScalar(26); moon.position.set(-70, 235, -400); bake(pts, this.stars); this.moon.add(moon); this.stars.add(this.moon); this.root.add(this.stars);
   }
   /** swap to a place. Sets are built on first use. */
   show(n: PlaceName, scene?: THREE.Scene) {
     const base = (n === "parknight" ? "park" : n === "beachnight" ? "beach" : n) as PlaceName, P = PLACES[n], M = P.mood; this.now = n;
     if (n !== "square" && n !== "night" && !this.sets.has(base)) { const s = new THREE.Group(), d = new THREE.Group(); build[base as keyof typeof build](s); bake(s, d); this.sets.set(base, d); this.root.add(d); }
-    this.town.visible = n === "square" || n === "night"; this.sets.forEach((g, k) => (g.visible = k === base)); this.stars.visible = n === "night" || n === "parknight" || n === "beachnight";
+    this.town.visible = n === "square" || n === "night"; this.sets.forEach((g, k) => (g.visible = k === base)); this.stars.visible = !!P.stars; this.moon.visible = n !== "moon";
     (this.sky.uniforms.top.value as THREE.Color).set(M.top); (this.sky.uniforms.hor.value as THREE.Color).set(M.hor);
     this.hemi.color.set(M.hemi[0]); this.hemi.groundColor.set(M.hemi[1]); this.hemi.intensity = M.hemi[2]; this.sun.color.set(M.sun[0]); this.sun.intensity = M.sun[1];
     (toon("#ffcf7a", 0.35) as THREE.MeshToonMaterial).emissiveIntensity = M.glow; (toon("#ffd98a", 0.6) as THREE.MeshToonMaterial).emissiveIntensity = M.glow + 0.25;
