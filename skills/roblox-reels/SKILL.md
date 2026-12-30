@@ -21,9 +21,9 @@ The characters are original blocky figures. Never use Roblox logos, other creato
    - `STICKERS` and `KICKS` (camera shake). New things go in `src/town/props.ts`. Do not edit `engine.ts` for one story.
 5. **Sound and text:** fill `story/reel.json`: `name`, `keys` (yellow caption words), `thumb`, `music` moods, `hush`, `sfx`, `post`. `python3 <skill>/scripts/mix.py --list` names every mood and effect (needs numpy, scipy and soundfile; `reel.sh setup` puts them in `~/.cache/roblox-reels-voice/venv/bin/python`).
 6. **Look first:** `bash $REEL stills`, then open `out/stills.jpg`. Fix everything you see in one pass. For single frames: `node render.mjs at 3:2+6,7:end out/x_ 540`.
-7. **Make it:** `bash $REEL`. Without a thumbnail it ends with a preview and `deliver/thumbnail-picture.jpg`.
+7. **Make it:** `bash $REEL`. Without a thumbnail it ends with a preview and `deliver/<name>-picture.jpg`.
 8. **Thumbnail:** make it in Canva from that picture (rules in style.md), save it as `story/thumbnail.jpg`, run `bash $REEL` again. Finished frames are reused.
-9. **Deliver** what is in `deliver/`: `<name>.mp4`, `thumbnail.jpg`, `post.txt`. Paste the post text in the reply. Say what you did not check; you cannot hear the sound, so ask the user to listen once.
+9. **Deliver** what is in `deliver/`: `<name>.mp4`, `<name>.jpg` (thumbnail), `<name>.txt` (post text). All three always share the same name; keep it when you copy them. Paste the post text in the reply. Say what you did not check; you cannot hear the sound, so ask the user to listen once.
 
 Running it again only remakes what changed. Voice, captions and frames each remember what they were made from.
 

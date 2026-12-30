@@ -59,17 +59,17 @@ all() {
   local S="scale=1080:1920:in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1"
   local main="[0:v]$S[a];[1:v]scale=1080:1920:out_color_matrix=bt709,format=yuva420p[c];[a][c]overlay=format=yuv420:shortest=1,setsar=1" in=(-framerate 30 -i out/frames/%04d.jpg -i out/captions/captions_alpha.mov -i audio/mix.wav)
   local enc=(-c:v libx264 -preset veryfast -crf 16 -pix_fmt yuv420p -r 30 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 192k -movflags +faststart) out
-  thumb=story/thumbnail.jpg; rm -f deliver/*.mp4 deliver/thumbnail.jpg deliver/thumbnail-picture.jpg
+  thumb=story/thumbnail.jpg; rm -f deliver/*.mp4 deliver/*.jpg deliver/*.txt   # clip, thumbnail and text share one name
   if [ -f "$thumb" ]; then out="deliver/$name.mp4"
-    ffmpeg -y -v error "${in[@]}" -loop 1 -framerate 30 -t 0.4 -i "$thumb" -filter_complex "$main[m];[3:v]$S[t];[t][m]concat=n=2:v=1:a=0[v];[2:a]adelay=400:all=1[s]" -map "[v]" -map "[s]" "${enc[@]}" "$out"; cp "$thumb" deliver/thumbnail.jpg
+    ffmpeg -y -v error "${in[@]}" -loop 1 -framerate 30 -t 0.4 -i "$thumb" -filter_complex "$main[m];[3:v]$S[t];[t][m]concat=n=2:v=1:a=0[v];[2:a]adelay=400:all=1[s]" -map "[v]" -map "[s]" "${enc[@]}" "$out"; cp "$thumb" "deliver/$name.jpg"
   else out="deliver/$name-no-thumbnail.mp4"
     ffmpeg -y -v error "${in[@]}" -filter_complex "$main[v]" -map "[v]" -map 2:a "${enc[@]}" "$out"
-    node render.mjs at "$(node -p 'JSON.parse(require("fs").readFileSync("story/reel.json")).thumb ?? "0:0+20"')" out/thumb_ 1080 >/dev/null; mv out/thumb_*.jpg deliver/thumbnail-picture.jpg
+    node render.mjs at "$(node -p 'JSON.parse(require("fs").readFileSync("story/reel.json")).thumb ?? "0:0+20"')" out/thumb_ 1080 >/dev/null; mv out/thumb_*.jpg "deliver/$name-picture.jpg"
   fi
-  cp out/post.txt deliver/post.txt
+  cp out/post.txt "deliver/$name.txt"
   echo "6/6 QA"; "$PY" "$HERE/short_qa.py" "$out" out/qa | grep -E "^(SPECS|LOUDNESS|FRAMES)"
   echo; ls -1 deliver | sed 's/^/deliver\//'
-  [ -f "$thumb" ] || printf '\nNEXT: make the thumbnail from deliver/thumbnail-picture.jpg (Canva), save it as story/thumbnail.jpg and run this again.\n'
+  [ -f "$thumb" ] || printf '\nNEXT: make the thumbnail from deliver/%s-picture.jpg (Canva), save it as story/thumbnail.jpg and run this again.\n' "$name"
 }
 case "${1:-all}" in
   new) [ -n "${2:-}" ] || die "give a folder name"; [ ! -e "$2" ] || die "$2 already exists"; cp -R "$HERE/../templates/in-this-town" "$2"; echo "made $2. Next: cd $2, write story/script.txt, story/reel.json and src/town/story.ts, then run reel.sh";;
