@@ -63,16 +63,16 @@ Nobody just stands there, and no two shots in a row move the same way. Details a
 - Music stops for a beat on the big joke or turn (`"hush"`).
 
 ## Post text
-Every clip ships with `post.txt`. Write it without being asked, and paste it in the reply that delivers the clip. `reel.sh` builds it from `"post"` in `reel.json` and stops when a rule is broken.
+Every clip ships with `<name>.txt`. Write it without being asked, and paste it in the reply that delivers the clip. `reel.sh` builds it from `"post"` in `reel.json` and stops when a rule is broken.
 - Two lines: the odd rule, then a question to comment on. No tease line between them. One or two emoji.
 - No blank lines. Rule, question and hashtags sit on three lines in a row.
 - Exactly 5 hashtags. #fyp first, #roblox second, then 2 broad ones (#funny, #animation) and 1 about this story. Only tags that are true for the clip.
 - YouTube: title up to 100 characters, same two lines, first 3 hashtags.
 
 ## Thumbnail
-- Always made in Canva: 1080x1920, a clean frame from the clip, no captions, one big face, does not give away the ending. `reel.sh` saves that frame as `deliver/thumbnail-picture.jpg` (pick the moment with `"thumb"`).
+- Always made in Canva: 1080x1920, a clean frame from the clip, no captions, one big face, does not give away the ending. `reel.sh` saves that frame as `deliver/<name>-picture.jpg` (pick the moment with `"thumb"`).
 - Label: 2 to 3 words, Luckiest Guy 124, black on yellow #ffd60a, black border, between 240 and 1680 px from the top (the Instagram grid crops the rest). Do not cover the mouth.
 - If the user has a thumbnail design, copy a page in it, set the frame as background and change the label. Ask for the design or look in the project's notes; its link is not kept in this public repo.
 
 ## What a clip delivers
-One video with the thumbnail in the first 0.4 seconds, `post.txt`, and `thumbnail.jpg` as its own file. No second, clean video.
+Three files with the same name: `<name>.mp4` (thumbnail in the first 0.4 seconds), `<name>.jpg` (the thumbnail as its own file) and `<name>.txt` (post text). No second, clean video.

@@ -1,4 +1,4 @@
-"""story/reel.json "post" -> post.txt text on stdout. Stops when a rule is broken.
+"""story/reel.json "post" -> post text (<name>.txt) on stdout. Stops when a rule is broken.
 Rules: rule line, question line and hashtags sit on three lines in a row; exactly 5 tags, #fyp first, #roblox second; YouTube title up to 100 characters."""
 import json, sys
 p = json.load(open("story/reel.json", encoding="utf-8")).get("post") or sys.exit('reel.json: "post" is missing')

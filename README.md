@@ -153,7 +153,7 @@ Or run the example yourself:
 REEL=~/.claude/skills/roblox-reels/scripts/reel.sh
 bash $REEL new my-reel && cd my-reel
 bash $REEL
-# -> deliver/: video (1080x1920, 30 fps, captions), picture for the thumbnail, post.txt
+# -> deliver/: video (1080x1920, 30 fps, captions), picture for the thumbnail, post text, all named after the reel
 ```
 
 Save a finished thumbnail as `story/thumbnail.jpg` and run it again: it then fills the first 0.4 seconds. The older Hat Town example below keeps its own chain in `templates/hat-town/scripts/build.sh`; it needs `pip install kokoro faster-whisper soundfile numpy scipy pillow`.
